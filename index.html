@@ -1,0 +1,3019 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #133577;
+    font-family: Arial, sans-serif;
+    color: #172033;
+    margin: 0;
+    padding: 24px;
+}
+
+h1 { color: #ffffff;
+    margin-top: 0;
+    font-size: 28px;
+}
+
+h2 {
+    font-size: 18px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    gap: 18px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border: 1px solid #dce1e8;
+    border-radius: 14px;
+}
+
+canvas {
+    width: 100%;
+    height: 420px;
+    background: #FFFFFF;
+    border: 1px solid #e0e4ea;
+    border-radius: 10px;
+}
+
+button {
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    color: #172033;
+}
+
+button:hover {
+    background: #e8efff;
+}
+
+button:active {
+    background: #d5e2ff;
+}
+
+.primary {
+    background: #245ac7;
+    color: white;
+}
+
+.primary:hover {
+    background: #1748ab;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 420px;
+    margin: 18px auto;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 12px;
+}
+
+input[type=text] {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    min-width: 0;
+}
+
+#command {
+    flex: 1;
+}
+
+.net {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, auto);
+    gap: 5px;
+    margin: 20px 0;
+}
+
+.tile {
+    text-align: center;
+}
+
+.face {
+    aspect-ratio: 1;
+    border: 2px solid #273244;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.glyph {
+    font-size: clamp(18px, 3vw, 38px);
+    font-weight: bold;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.mark {
+    position: absolute;
+    top: 3px;
+    font-size: 16px;
+    color: #67758a;
+}
+
+.caption {
+    font-size: 11px;
+    margin-top: 4px;
+    color: #64748b;
+}
+
+.status {
+    background: #edf2fa;
+    padding: 14px;
+    border-radius: 8px;
+    line-height: 1.8;
+    font-weight: bold;
+}
+
+#history {
+    height: 155px;
+    overflow-y: auto;
+    background: #f5f6f8;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+#editors {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+#editors input {
+    width: 100%;
+    text-align: center;
+}
+
+#editors label {
+    font-size: 12px;
+}
+
+#error {
+    color: #b91c1c;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+#shapeLibrary {
+    margin-top: 20px;
+}
+
+#shapeLibrary details {
+    border: 1px solid #dce1e8;
+    border-radius: 8px;
+    margin-top: 10px;
+    padding: 10px;
+}
+
+#shapeLibrary summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 5px;
+}
+
+#targetFace {
+    padding: 9px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: white;
+    font-size: 14px;
+}
+
+.pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0,1fr));
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.symbol-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0,1fr));
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.pattern-button {
+    padding: 4px;
+    min-width: 0;
+    background: white;
+}
+
+.symbol-button {
+    padding: 5px 0;
+    font-size: 23px;
+    min-width: 0;
+}
+
+canvas.mark-preview {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border: 1px solid #999;
+    border-radius: 0;
+    background: white;
+}
+
+canvas.face-preview {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+#customGrid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    max-width: 280px;
+    margin: 10px auto;
+    border: 1px solid #333;
+}
+
+#customGrid button {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid #bbb;
+    border-radius: 0;
+}
+
+@media (max-width: 450px) {
+
+    .pattern-grid {
+        grid-template-columns: repeat(4,1fr);
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+
+<h1>주사위 돌리기 시뮬제이션</h1>
+
+<p style="color:#ffffff">
+    정육면체 회전 + 도형 방향 추적
+</p>
+
+<div class="layout">
+
+<section class="panel">
+
+    <h2>3D 주사위 시뮬레이터</h2>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="controls">
+
+        <div></div>
+        <button onclick="enqueue(['B'])">↑ 뒤로</button>
+        <div></div>
+
+        <button onclick="enqueue(['L'])">← 왼쪽</button>
+        <button onclick="reset()">초기화</button>
+        <button onclick="enqueue(['R'])">오른쪽 →</button>
+
+        <div></div>
+        <button onclick="enqueue(['F'])">↓ 앞으로</button>
+        <div></div>
+
+    </div>
+
+    <div class="row">
+
+        <button onclick="enqueue(['C'])">
+            ↻ 제자리 시계
+        </button>
+
+        <button onclick="enqueue(['A'])">
+            ↺ 제자리 반시계
+        </button>
+
+        <button onclick="undo()">
+            실행 취소
+        </button>
+
+        <button onclick="stop()">
+            연속 회전 중지
+        </button>
+
+    </div>
+
+    <hr style="margin:22px 0; border:0; border-top:1px solid #ddd">
+
+    <h2>연속 회전 명령</h2>
+
+    <div class="row">
+
+        <input
+            id="command"
+            type="text"
+            placeholder="예: 좌2 뒤2 우3 뒤1"
+        >
+
+        <button class="primary" onclick="runSequence()">
+            연속 실행
+        </button>
+
+    </div>
+
+    <div id="error"></div>
+
+    
+    <div style="display:none;">
+        <input type="hidden" id="speed" value="700">
+        <span id="speedLabel">0.7초</span>
+    </div>
+    
+
+    
+    <div style="display:none;">
+
+        <input type="checkbox" id="showColor">
+
+        <input type="color"
+               id="faceColor"
+               value="#FFFFFF">
+
+        <input type="color"
+               id="pipColor"
+               value="#111111">
+
+        <input type="color"
+               id="edgeColor"
+               value="#222222">
+
+        <input type="checkbox" id="showArrow">
+
+    </div>
+    
+
+    
+
+</section>
+
+
+<section class="panel">
+
+    <h2>실시간 전개도</h2>
+
+    <div id="net" class="net"></div>
+
+    <div id="status" class="status"></div>
+
+    <h2>각 면의 도형 변경</h2>
+
+    <div id="editors"></div>
+
+    
+    <div id="shapeLibrary">
+
+        <h2>도형 면 그림 설정</h2>
+
+        <div class="row">
+
+            <label>적용할 면</label>
+
+            <select id="targetFace">
+                <option value="1">초기 윗면</option>
+                <option value="2" selected>초기 정면</option>
+                <option value="3">초기 오른쪽</option>
+                <option value="4">초기 왼쪽</option>
+                <option value="5">초기 뒷면</option>
+                <option value="6">초기 아랫면</option>
+            </select>
+
+        </div>
+
+        <div class="row">
+
+            <button id="turnShapeLeft">
+                ↺ 90°
+            </button>
+
+            <button id="turnShapeRight">
+                ↻ 90°
+            </button>
+
+            <button id="clearShape">
+                빈 면
+            </button>
+
+            <button id="copyShape">
+                기호 복사
+            </button>
+
+        </div>
+
+        <details open>
+
+            <summary>기본 주사위 눈금</summary>
+
+            <div id="diceLibrary"
+                 class="pattern-grid"></div>
+
+        </details>
+
+        <details open>
+
+            <summary>기하학적 무늬</summary>
+
+            <div id="patternLibrary"
+                 class="pattern-grid"></div>
+
+        </details>
+
+        <details>
+
+            <summary>일반 특수문자</summary>
+
+            <div id="symbolLibrary"
+                 class="symbol-grid"></div>
+
+        </details>
+
+        <details>
+
+            <summary>화살표 및 방향 기호</summary>
+
+            <div id="arrowLibrary"
+                 class="symbol-grid"></div>
+
+        </details>
+
+        <details>
+
+            <summary>한글 자음 · 알파벳 · 숫자</summary>
+
+            <div id="letterLibrary"
+                 class="symbol-grid"></div>
+
+        </details>
+
+        <details>
+
+            <summary>직접 무늬 그리기</summary>
+
+            <p style="font-size:12px;">
+                칸을 클릭해 원하는 무늬를 만드세요.
+            </p>
+
+            <div id="customGrid"></div>
+
+            <div class="row">
+
+                <button id="applyCustom">
+                    무늬 적용
+                </button>
+
+                <button id="clearCustom">
+                    지우기
+                </button>
+
+                <button id="invertCustom">
+                    흑백 반전
+                </button>
+
+            </div>
+
+        </details>
+
+        <p id="libraryMessage"
+           style="font-size:12px;color:#64748b;">
+        </p>
+
+        <input id="copyBuffer"
+               type="text"
+               style="display:none;width:100%;">
+
+    </div>
+    
+
+    <h2>회전 기록</h2>
+
+    <div id="history"></div>
+
+</section>
+
+</div>
+
+
+<script>
+
+// ==========================================
+// 1. 기본 설정 및 벡터 연산
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+
+const add = (a,b) => a.map((x,i) => x+b[i]);
+const sub = (a,b) => a.map((x,i) => x-b[i]);
+const mul = (a,k) => a.map(x => x*k);
+
+const dot = (a,b) =>
+    a.reduce((s,x,i) => s+x*b[i], 0);
+
+const cross = (a,b) => [
+    a[1]*b[2]-a[2]*b[1],
+    a[2]*b[0]-a[0]*b[2],
+    a[0]*b[1]-a[1]*b[0]
+];
+
+const unit = a => mul(a, 1/Math.hypot(...a));
+
+const rounded = a => a.map(x => Math.round(x));
+
+
+// ==========================================
+// 2. 초기 주사위의 여섯 면
+//
+// n: 면이 향하는 방향
+// r: 도형의 오른쪽 방향
+// u: 도형의 위쪽 방향
+//
+// x축: 오른쪽
+// y축: 위쪽
+// z축: 관찰자 방향
+// ==========================================
+
+const BASE = [
+
+    {
+        id: 1,
+        name: "윗면",
+        n: [0,1,0],
+        r: [1,0,0],
+        u: [0,0,-1],
+        col: 2,
+        row: 1,
+        color: "#dbeafe"
+    },
+
+    {
+        id: 2,
+        name: "정면",
+        n: [0,0,1],
+        r: [1,0,0],
+        u: [0,1,0],
+        col: 2,
+        row: 2,
+        color: "#fef3c7"
+    },
+
+    {
+        id: 3,
+        name: "오른쪽",
+        n: [1,0,0],
+        r: [0,0,-1],
+        u: [0,1,0],
+        col: 3,
+        row: 2,
+        color: "#dcfce7"
+    },
+
+    {
+        id: 4,
+        name: "왼쪽",
+        n: [-1,0,0],
+        r: [0,0,1],
+        u: [0,1,0],
+        col: 1,
+        row: 2,
+        color: "#fce7f3"
+    },
+
+    {
+        id: 5,
+        name: "뒷면",
+        n: [0,0,-1],
+        r: [-1,0,0],
+        u: [0,1,0],
+        col: 4,
+        row: 2,
+        color: "#ede9fe"
+    },
+
+    {
+        id: 6,
+        name: "아랫면",
+        n: [0,-1,0],
+        r: [1,0,0],
+        u: [0,0,1],
+        col: 2,
+        row: 3,
+        color: "#e2e8f0"
+    }
+
+];
+
+
+function initialFaces() {
+
+    return BASE.map(f => ({
+        ...f,
+        n: [...f.n],
+        r: [...f.r],
+        u: [...f.u]
+    }));
+
+}
+
+
+let faces = initialFaces();
+
+let center = [0,1,0];
+
+let camera = [0,1,0];
+
+let history = [];
+
+let queue = [];
+
+let active = null;
+
+const labels = {};
+
+BASE.forEach(f => {
+
+    labels[f.id] = String(f.id);
+
+});
+
+
+// ==========================================
+// 3. 회전 방향 정의
+// ==========================================
+
+const MOVES = {
+
+    R: {
+        name: "오른쪽",
+        axis: [0,0,-1],
+        direction: [1,0,0]
+    },
+
+    L: {
+        name: "왼쪽",
+        axis: [0,0,1],
+        direction: [-1,0,0]
+    },
+
+    F: {
+        name: "앞으로",
+        axis: [1,0,0],
+        direction: [0,0,1]
+    },
+
+    B: {
+        name: "뒤로",
+        axis: [-1,0,0],
+        direction: [0,0,-1]
+    },
+
+    C: {
+        name: "시계 방향",
+        axis: [0,-1,0]
+    },
+
+    A: {
+        name: "반시계 방향",
+        axis: [0,1,0]
+    }
+
+};
+
+
+// ==========================================
+// 4. Rodrigues 회전 공식
+// ==========================================
+
+function rotateVector(v, axis, theta) {
+
+    const c = Math.cos(theta);
+    const s = Math.sin(theta);
+
+    return add(
+
+        add(
+            mul(v,c),
+            mul(cross(axis,v),s)
+        ),
+
+        mul(
+            axis,
+            dot(axis,v)*(1-c)
+        )
+
+    );
+
+}
+
+
+function rotateFaces(fs, axis, theta, exact=false) {
+
+    return fs.map(f => {
+
+        const n = rotateVector(f.n,axis,theta);
+        const r = rotateVector(f.r,axis,theta);
+        const u = rotateVector(f.u,axis,theta);
+
+        return {
+
+            ...f,
+
+            n: exact ? rounded(n) : n,
+            r: exact ? rounded(r) : r,
+            u: exact ? rounded(u) : u
+
+        };
+
+    });
+
+}
+
+
+// ==========================================
+// 5. 특정 위치에 있는 면과 회전각 계산
+// ==========================================
+
+function faceAt(position) {
+
+    return faces.find(f =>
+        dot(f.n, position.n) > 0.99
+    );
+
+}
+
+
+function faceAngle(face, position) {
+
+    const x = dot(face.u,position.r);
+    const y = dot(face.u,position.u);
+
+    const degree = Math.round(
+        Math.atan2(x,y)*180/Math.PI
+    );
+
+    return (degree+360)%360;
+
+}
+
+
+// ==========================================
+// 6. 3D 카메라 설정
+// ==========================================
+
+const view = unit([4,3.1,6]);
+
+const screenX = unit(
+    cross([0,1,0],view)
+);
+
+const screenY = cross(
+    view,screenX
+);
+
+
+// ==========================================
+// 7. 실제 주사위 그리기
+// ==========================================
+
+
+    const PIPS = {
+
+        1: [
+            [0,0]
+        ],
+
+        2: [
+            [-1,-1],
+            [1,1]
+        ],
+
+        3: [
+            [-1,-1],
+            [0,0],
+            [1,1]
+        ],
+
+        4: [
+            [-1,-1],
+            [1,-1],
+            [-1,1],
+            [1,1]
+        ],
+
+        5: [
+            [-1,-1],
+            [1,-1],
+            [0,0],
+            [-1,1],
+            [1,1]
+        ],
+
+        6: [
+            [-1,-1],
+            [1,-1],
+            [-1,0],
+            [1,0],
+            [-1,1],
+            [1,1]
+        ]
+
+    };
+
+    
+
+const PATTERNS = [
+
+    ["@blank", "빈 면"],
+
+    ["@black", "전체 검은색"],
+    ["@square", "큰 검은 정사각형"],
+    ["@squareOutline", "빈 정사각형"],
+    ["@frame", "검은 테두리"],
+    ["@doubleSquare", "이중 정사각형"],
+    ["@corner", "모서리 1/4 검은색"],
+    ["@threeQuarter", "3/4 검은색"],
+
+    ["@diagonal", "대각선 절반 검은색"],
+    ["@diagonal2", "반대 대각선 절반"],
+    ["@half", "세로 절반 검은색"],
+    ["@halfHorizontal", "가로 절반 검은색"],
+    ["@checker", "체커보드"],
+    ["@checker4", "4×4 체커보드"],
+
+    ["@circle", "큰 검은 원"],
+    ["@circleOutline", "빈 원"],
+    ["@ring", "두꺼운 원형 테두리"],
+    ["@semiCircle", "반원"],
+    ["@quarterCircle", "사분원"],
+    ["@circleHalf", "절반이 검은 원"],
+    ["@bullseye", "동심원"],
+
+    ["@triangle", "검은 삼각형"],
+    ["@triangleOutline", "빈 삼각형"],
+    ["@rightTriangle", "직각삼각형"],
+    ["@diamond", "검은 마름모"],
+    ["@diamondOutline", "빈 마름모"],
+    ["@pentagon", "오각형"],
+    ["@hexagon", "육각형"],
+    ["@star", "별"],
+
+    ["@L", "ㄱ자 무늬"],
+    ["@U", "ㄷ자 무늬"],
+    ["@T", "T자 무늬"],
+    ["@Z", "Z자 무늬"],
+    ["@step", "계단 무늬"],
+    ["@zigzag", "지그재그"],
+    ["@plus", "십자 무늬"],
+    ["@cross", "X자 무늬"],
+
+    ["@arrow", "큰 화살표"],
+    ["@bentArrow", "꺾인 화살표"],
+    ["@doubleArrow", "양방향 화살표"],
+    ["@chevron", "갈매기 무늬"],
+
+    ["@verticalLine", "세로선"],
+    ["@horizontalLine", "가로선"],
+    ["@diagonalLine", "대각선"],
+    ["@stripes", "세로 줄무늬"],
+    ["@horizontalStripes", "가로 줄무늬"],
+    ["@hatching", "사선 무늬"],
+    ["@grid", "격자 무늬"],
+
+    ["@twoCorners", "대각선 양쪽 점"],
+    ["@oneCorner", "모서리 한쪽 점"],
+    ["@threeDots", "비대칭 세 점"],
+    ["@fourDots", "비대칭 네 점"],
+    ["@circleLine", "원과 대각선"],
+    ["@triangleCircle", "삼각형과 원"],
+    ["@squareCircle", "정사각형과 원"],
+
+    ["@hourglass", "모래시계"],
+    ["@bowtie", "나비 무늬"],
+    ["@wave", "물결선"],
+    ["@arc", "곡선"],
+    ["@crescent", "초승달"]
+
+];
+
+
+function parseShape(value) {
+
+    const text = String(value);
+
+    const match = text.match(
+        /^(.*):(0|90|180|270)$/
+    );
+
+    if (match) {
+
+        return {
+            value: match[1],
+            angle: Number(match[2])
+        };
+
+    }
+
+    return {
+        value: text,
+        angle: 0
+    };
+
+}
+
+
+// 모든 무늬에 공통으로 사용하는 렌더링 함수
+// 좌표 범위: -1 ~ 1
+
+function drawMark(g, rawValue) {
+
+    const parsed = parseShape(rawValue);
+
+    const value = parsed.value;
+
+    const ink = $("pipColor").value;
+    const paper = $("faceColor").value;
+
+    g.save();
+
+    // 면의 범위를 넘지 않도록 제한
+    g.beginPath();
+    g.rect(-0.985,-0.985,1.97,1.97);
+    g.clip();
+
+    // 사용자가 지정한 무늬 자체의 회전각
+    g.rotate(parsed.angle*Math.PI/180);
+
+    g.fillStyle = ink;
+    g.strokeStyle = ink;
+    g.lineWidth = 0.10;
+    g.lineJoin = "round";
+    g.lineCap = "round";
+
+
+    function rect(x,y,w,h) {
+
+        g.fillRect(x,y,w,h);
+
+    }
+
+
+    function circle(x,y,r,filled=true) {
+
+        g.beginPath();
+
+        g.arc(x,y,r,0,Math.PI*2);
+
+        if (filled) g.fill();
+        else g.stroke();
+
+    }
+
+
+    function poly(points,filled=true) {
+
+        g.beginPath();
+
+        points.forEach(([x,y],i) => {
+
+            if (i===0) g.moveTo(x,y);
+            else g.lineTo(x,y);
+
+        });
+
+        g.closePath();
+
+        if (filled) g.fill();
+        else g.stroke();
+
+    }
+
+
+    function line(points,width=0.12) {
+
+        g.beginPath();
+        g.lineWidth = width;
+
+        points.forEach(([x,y],i) => {
+
+            if (i===0) g.moveTo(x,y);
+            else g.lineTo(x,y);
+
+        });
+
+        g.stroke();
+
+    }
+
+
+    function regularPolygon(n,r,angle=-Math.PI/2) {
+
+        const points = [];
+
+        for (let i=0; i<n; i++) {
+
+            const a = angle+i*Math.PI*2/n;
+
+            points.push([
+                r*Math.cos(a),
+                r*Math.sin(a)
+            ]);
+
+        }
+
+        poly(points);
+
+    }
+
+
+    // --------------------------------------
+    // 기본 주사위 눈금
+    // --------------------------------------
+
+    if (/^[1-6]$/.test(value)) {
+
+        for (const [x,y] of PIPS[value]) {
+
+            circle(
+                x*0.52,
+                y*0.52,
+                0.15
+            );
+
+        }
+
+        g.restore();
+        return;
+
+    }
+
+
+    // --------------------------------------
+    // 사용자 직접 제작 8×8 무늬
+    // --------------------------------------
+
+    if (/^@custom-[0-9a-f]{16}$/i.test(value)) {
+
+        const code = value.slice(8);
+
+        for (let row=0; row<8; row++) {
+
+            const bits = parseInt(
+                code.slice(row*2,row*2+2),
+                16
+            );
+
+            for (let col=0; col<8; col++) {
+
+                if (bits & (1 << (7-col))) {
+
+                    rect(
+                        -1+col/4,
+                        -1+row/4,
+                        0.25,
+                        0.25
+                    );
+
+                }
+
+            }
+
+        }
+
+        g.restore();
+        return;
+
+    }
+
+
+    // --------------------------------------
+    // 기하학적 무늬
+    // --------------------------------------
+
+    switch (value) {
+
+        case "@blank":
+            break;
+
+        case "@black":
+            rect(-1,-1,2,2);
+            break;
+
+        case "@square":
+            rect(-0.78,-0.78,1.56,1.56);
+            break;
+
+        case "@squareOutline":
+            g.strokeRect(-0.76,-0.76,1.52,1.52);
+            break;
+
+        case "@doubleSquare":
+            g.strokeRect(-0.8,-0.8,1.6,1.6);
+            g.strokeRect(-0.43,-0.43,0.86,0.86);
+            break;
+
+        case "@frame":
+            rect(-1,-1,2,2);
+            g.fillStyle = paper;
+            rect(-0.55,-0.55,1.1,1.1);
+            break;
+
+        case "@corner":
+            rect(-1,-1,1,1);
+            break;
+
+        case "@threeQuarter":
+            rect(-1,-1,2,1);
+            rect(-1,0,1,1);
+            break;
+
+        case "@diagonal":
+            poly([
+                [-1,-1],
+                [1,-1],
+                [-1,1]
+            ]);
+            break;
+
+        case "@diagonal2":
+            poly([
+                [-1,-1],
+                [1,-1],
+                [1,1]
+            ]);
+            break;
+
+        case "@half":
+            rect(-1,-1,1,2);
+            break;
+
+        case "@halfHorizontal":
+            rect(-1,-1,2,1);
+            break;
+
+        case "@checker":
+            rect(-1,-1,1,1);
+            rect(0,0,1,1);
+            break;
+
+        case "@checker4":
+
+            for (let y=0; y<4; y++) {
+
+                for (let x=0; x<4; x++) {
+
+                    if ((x+y)%2===0) {
+
+                        rect(
+                            -1+x*0.5,
+                            -1+y*0.5,
+                            0.5,
+                            0.5
+                        );
+
+                    }
+
+                }
+
+            }
+
+            break;
+
+        case "@circle":
+            circle(0,0,0.8);
+            break;
+
+        case "@circleOutline":
+            circle(0,0,0.8,false);
+            break;
+
+        case "@ring":
+            g.lineWidth = 0.30;
+            circle(0,0,0.66,false);
+            break;
+
+        case "@bullseye":
+            circle(0,0,0.82);
+            g.fillStyle = paper;
+            circle(0,0,0.55);
+            g.fillStyle = ink;
+            circle(0,0,0.28);
+            break;
+
+        case "@semiCircle":
+
+            g.beginPath();
+            g.arc(0,0,0.85,Math.PI,2*Math.PI);
+            g.closePath();
+            g.fill();
+
+            break;
+
+        case "@quarterCircle":
+
+            g.beginPath();
+            g.moveTo(-1,-1);
+            g.arc(-1,-1,1.7,0,Math.PI/2);
+            g.closePath();
+            g.fill();
+
+            break;
+
+        case "@circleHalf":
+
+            circle(0,0,0.82,false);
+
+            g.beginPath();
+            g.arc(0,0,0.82,Math.PI/2,Math.PI*1.5);
+            g.closePath();
+            g.fill();
+
+            break;
+
+        case "@triangle":
+        case "@triangleOutline":
+
+            poly([
+                [0,-0.88],
+                [0.85,0.74],
+                [-0.85,0.74]
+            ], value==="@triangle");
+
+            break;
+
+        case "@rightTriangle":
+
+            poly([
+                [-0.8,-0.8],
+                [-0.8,0.8],
+                [0.8,0.8]
+            ]);
+
+            break;
+
+        case "@diamond":
+        case "@diamondOutline":
+
+            poly([
+                [0,-0.9],
+                [0.85,0],
+                [0,0.9],
+                [-0.85,0]
+            ], value==="@diamond");
+
+            break;
+
+        case "@pentagon":
+            regularPolygon(5,0.85);
+            break;
+
+        case "@hexagon":
+            regularPolygon(6,0.85);
+            break;
+
+        case "@star": {
+
+            const points = [];
+
+            for (let i=0; i<10; i++) {
+
+                const a = -Math.PI/2+i*Math.PI/5;
+
+                const r = i%2===0 ? 0.88 : 0.38;
+
+                points.push([
+                    Math.cos(a)*r,
+                    Math.sin(a)*r
+                ]);
+
+            }
+
+            poly(points);
+
+            break;
+
+        }
+
+        case "@L":
+
+            line([
+                [-0.65,-0.7],
+                [-0.65,0.65],
+                [0.7,0.65]
+            ],0.28);
+
+            break;
+
+        case "@U":
+
+            line([
+                [-0.65,-0.65],
+                [-0.65,0.65],
+                [0.65,0.65],
+                [0.65,-0.65]
+            ],0.25);
+
+            break;
+
+        case "@T":
+
+            line([
+                [-0.75,-0.65],
+                [0.75,-0.65]
+            ],0.25);
+
+            line([
+                [0,-0.65],
+                [0,0.75]
+            ],0.25);
+
+            break;
+
+        case "@Z":
+
+            line([
+                [-0.7,-0.7],
+                [0.7,-0.7],
+                [-0.7,0.7],
+                [0.7,0.7]
+            ],0.24);
+
+            break;
+
+        case "@step":
+
+            line([
+                [-0.8,0.7],
+                [-0.25,0.7],
+                [-0.25,0.1],
+                [0.3,0.1],
+                [0.3,-0.5],
+                [0.8,-0.5]
+            ],0.23);
+
+            break;
+
+        case "@zigzag":
+
+            line([
+                [-0.85,0.5],
+                [-0.45,-0.5],
+                [0,0.5],
+                [0.45,-0.5],
+                [0.85,0.5]
+            ],0.18);
+
+            break;
+
+        case "@plus":
+
+            rect(-0.18,-0.82,0.36,1.64);
+            rect(-0.82,-0.18,1.64,0.36);
+
+            break;
+
+        case "@cross":
+
+            line([
+                [-0.65,-0.65],
+                [0.65,0.65]
+            ],0.3);
+
+            line([
+                [0.65,-0.65],
+                [-0.65,0.65]
+            ],0.3);
+
+            break;
+
+        case "@arrow":
+
+            poly([
+                [0,-0.9],
+                [0.75,-0.15],
+                [0.25,-0.15],
+                [0.25,0.8],
+                [-0.25,0.8],
+                [-0.25,-0.15],
+                [-0.75,-0.15]
+            ]);
+
+            break;
+
+        case "@bentArrow":
+
+            line([
+                [-0.6,0.7],
+                [-0.6,-0.4],
+                [0.55,-0.4]
+            ],0.25);
+
+            poly([
+                [0.9,-0.4],
+                [0.3,-0.85],
+                [0.3,0.05]
+            ]);
+
+            break;
+
+        case "@doubleArrow":
+
+            rect(-0.15,-0.55,0.3,1.1);
+
+            poly([
+                [0,-0.9],
+                [-0.5,-0.3],
+                [0.5,-0.3]
+            ]);
+
+            poly([
+                [0,0.9],
+                [-0.5,0.3],
+                [0.5,0.3]
+            ]);
+
+            break;
+
+        case "@chevron":
+
+            line([
+                [-0.75,0.4],
+                [0,-0.4],
+                [0.75,0.4]
+            ],0.28);
+
+            break;
+
+        case "@verticalLine":
+
+            line([[0,-1],[0,1]],0.08);
+
+            break;
+
+        case "@horizontalLine":
+
+            line([[-1,0],[1,0]],0.08);
+
+            break;
+
+        case "@diagonalLine":
+
+            line([[-1,-1],[1,1]],0.08);
+
+            break;
+
+        case "@stripes":
+
+            for (let x=-0.8; x<=0.81; x+=0.4) {
+
+                line([[x,-1],[x,1]],0.16);
+
+            }
+
+            break;
+
+        case "@horizontalStripes":
+
+            for (let y=-0.8; y<=0.81; y+=0.4) {
+
+                line([[-1,y],[1,y]],0.16);
+
+            }
+
+            break;
+
+        case "@hatching":
+
+            for (let i=-2; i<=2; i+=0.4) {
+
+                line([
+                    [-1,i-1],
+                    [1,i+1]
+                ],0.10);
+
+            }
+
+            break;
+
+        case "@grid":
+
+            for (let i=-0.5; i<=0.51; i+=0.5) {
+
+                line([[i,-1],[i,1]],0.06);
+                line([[-1,i],[1,i]],0.06);
+
+            }
+
+            break;
+
+        case "@oneCorner":
+
+            circle(-0.6,-0.6,0.23);
+
+            break;
+
+        case "@twoCorners":
+
+            circle(-0.6,-0.6,0.23);
+            circle(0.6,0.6,0.23);
+
+            break;
+
+        case "@threeDots":
+
+            circle(-0.6,-0.6,0.17);
+            circle(0.6,-0.6,0.17);
+            circle(-0.6,0.6,0.17);
+
+            break;
+
+        case "@fourDots":
+
+            circle(-0.6,-0.6,0.17);
+            circle(-0.6,0,0.17);
+            circle(-0.6,0.6,0.17);
+            circle(0.6,0.6,0.17);
+
+            break;
+
+        case "@circleLine":
+
+            circle(-0.5,-0.5,0.25);
+            line([[-1,1],[1,-1]],0.07);
+
+            break;
+
+        case "@triangleCircle":
+
+            poly([
+                [-0.5,-0.8],
+                [-0.05,0],
+                [-0.95,0]
+            ]);
+
+            circle(0.45,0.45,0.32);
+
+            break;
+
+        case "@squareCircle":
+
+            rect(-0.9,-0.9,0.75,0.75);
+
+            circle(0.45,0.45,0.35);
+
+            break;
+
+        case "@hourglass":
+
+            poly([
+                [-0.8,-0.8],
+                [0.8,-0.8],
+                [0,0]
+            ]);
+
+            poly([
+                [-0.8,0.8],
+                [0.8,0.8],
+                [0,0]
+            ]);
+
+            break;
+
+        case "@bowtie":
+
+            poly([
+                [-0.8,-0.8],
+                [-0.8,0.8],
+                [0,0]
+            ]);
+
+            poly([
+                [0.8,-0.8],
+                [0.8,0.8],
+                [0,0]
+            ]);
+
+            break;
+
+        case "@wave": {
+
+            const points = [];
+
+            for (let x=-0.9; x<=0.91; x+=0.03) {
+
+                points.push([
+                    x,
+                    Math.sin(x*Math.PI*2)*0.35
+                ]);
+
+            }
+
+            line(points,0.15);
+
+            break;
+
+        }
+
+        case "@arc":
+
+            g.beginPath();
+            g.arc(0,0,0.7,Math.PI,Math.PI*1.8);
+            g.stroke();
+
+            break;
+
+        case "@crescent":
+
+            circle(0,0,0.82);
+
+            g.fillStyle = paper;
+
+            circle(0.35,-0.25,0.72);
+
+            break;
+
+
+        // ----------------------------------
+        // 일반 문자, 숫자, 특수기호
+        // ----------------------------------
+
+        default:
+
+            g.font = 'bold 1.35px Arial, sans-serif';
+
+            g.textAlign = "center";
+            g.textBaseline = "middle";
+
+            
+    g.fillText(
+        value.replace(/^text-/,""),
+        0,
+        0.04,
+        1.75
+    );
+    
+
+            break;
+
+    }
+
+    g.restore();
+
+}
+
+
+// 전개도와 선택 메뉴에서 사용하는 2D 무늬
+
+function makeShapeCanvas(value,className) {
+
+    const element = document.createElement("canvas");
+
+    element.width = 180;
+    element.height = 180;
+
+    element.className = className;
+
+    const g = element.getContext("2d");
+
+    g.translate(90,90);
+    g.scale(90,90);
+
+    drawMark(g,value);
+
+    return element;
+
+}
+
+
+function draw(fs, c) {
+    
+
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+
+    if (!w || !h) return;
+
+    const dpr = Math.min(
+        window.devicePixelRatio || 1, 2
+    );
+
+    if (
+        canvas.width !== Math.round(w*dpr) ||
+        canvas.height !== Math.round(h*dpr)
+    ) {
+
+        canvas.width = Math.round(w*dpr);
+        canvas.height = Math.round(h*dpr);
+
+    }
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    ctx.clearRect(0,0,w,h);
+
+    const scale = Math.min(w/7.5,h/5.5);
+
+    // 카메라가 주사위를 부드럽게 따라감
+
+    camera[0] += (c[0]-camera[0])*0.065;
+    camera[2] += (c[2]-camera[2])*0.065;
+
+
+    function project(p) {
+
+        const q = sub(p,camera);
+
+        return [
+
+            w*0.5 + scale*dot(q,screenX),
+
+            h*0.48 - scale*dot(q,screenY)
+
+        ];
+
+    }
+
+
+    function polygon(points, fill, stroke) {
+
+        ctx.beginPath();
+
+        points.forEach((p,i) => {
+
+            if (i===0) {
+                ctx.moveTo(...p);
+            } else {
+                ctx.lineTo(...p);
+            }
+
+        });
+
+        ctx.closePath();
+
+        ctx.fillStyle = fill;
+        ctx.fill();
+
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.7;
+        ctx.stroke();
+
+    }
+
+
+    function line(a,b,color) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(...project(a));
+        ctx.lineTo(...project(b));
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+
+        ctx.stroke();
+
+    }
+
+
+    // 바닥 격자
+
+    const gx = Math.floor(c[0]);
+    const gz = Math.floor(c[2]);
+
+    for (let i=-12; i<=12; i++) {
+
+        line(
+            [gx+i,0,gz-12],
+            [gx+i,0,gz+12],
+            "#dce3ec"
+        );
+
+        line(
+            [gx-12,0,gz+i],
+            [gx+12,0,gz+i],
+            "#dce3ec"
+        );
+
+    }
+
+
+    // 주사위 그림자
+
+    const shadow = project([c[0],0,c[2]]);
+
+    ctx.save();
+
+    ctx.translate(...shadow);
+
+    ctx.scale(1,0.43);
+
+    const gradient = ctx.createRadialGradient(
+        0,0,0,
+        0,0,scale*1.7
+    );
+
+    gradient.addColorStop(0,"rgba(0,0,0,0.20)");
+    gradient.addColorStop(1,"rgba(0,0,0,0)");
+
+    ctx.fillStyle = gradient;
+
+    ctx.beginPath();
+
+    ctx.arc(0,0,scale*1.7,0,Math.PI*2);
+
+    ctx.fill();
+
+    ctx.restore();
+
+
+    // 관찰자에게 보이는 면만 출력
+
+    const visible = fs.filter(
+        f => dot(f.n,view)>0.000001
+    );
+
+    visible.sort(
+        (a,b) => dot(a.n,view)-dot(b.n,view)
+    );
+
+
+    for (const f of visible) {
+
+        const fc = add(c,f.n);
+
+        const corners = [
+
+            [-1,-1],
+            [1,-1],
+            [1,1],
+            [-1,1]
+
+        ].map(([x,y]) =>
+
+            project(
+                add(
+                    fc,
+                    add(
+                        mul(f.r,x),
+                        mul(f.u,y)
+                    )
+                )
+            )
+
+        );
+
+
+        polygon(
+
+            corners,
+
+            $("showColor").checked
+                ? f.color
+                : $("faceColor").value,
+
+            $("edgeColor").value
+
+        );
+
+
+        // 숫자 또는 도형의 실제 회전 방향 적용
+
+        const [ox,oy] = project(fc);
+
+        const [rx,ry] = project(
+            add(fc,f.r)
+        );
+
+        const [ux,uy] = project(
+            add(fc,f.u)
+        );
+
+
+        ctx.save();
+
+        ctx.transform(
+
+            rx-ox,
+            ry-oy,
+
+            ox-ux,
+            oy-uy,
+
+            ox,
+            oy
+
+        );
+
+
+        ctx.fillStyle = $("pipColor").value;
+
+        ctx.font = "bold 1.1px Arial";
+
+        ctx.textAlign = "center";
+
+        ctx.textBaseline = "middle";
+
+        drawMark(ctx, labels[f.id]);
+
+        // 원래 도형의 위쪽 방향
+
+        if ($("showArrow").checked) {
+
+            ctx.beginPath();
+
+            ctx.moveTo(-0.12,-0.65);
+            ctx.lineTo(0,-0.80);
+            ctx.lineTo(0.12,-0.65);
+
+            ctx.strokeStyle = "#64748b";
+
+            ctx.lineWidth = 0.035;
+
+            ctx.stroke();
+
+        }
+
+        ctx.restore();
+
+    }
+
+
+    ctx.font = "12px Arial";
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "left";
+
+    ctx.fillText(
+        "3D Rolling Cube",
+        14,
+        20
+    );
+
+}
+
+
+// ==========================================
+// 8. 실시간 전개도 출력
+// ==========================================
+
+function updateNet() {
+
+    const net = $("net");
+
+    net.replaceChildren();
+
+
+    for (const position of BASE) {
+
+        const face = faceAt(position);
+
+        const angle = faceAngle(face,position);
+
+
+        const tile = document.createElement("div");
+
+        tile.className = "tile";
+
+        tile.style.gridColumn = position.col;
+        tile.style.gridRow = position.row;
+
+
+        const square = document.createElement("div");
+
+        
+    square.className = "face";
+
+    square.style.borderColor =
+        $("edgeColor").value;
+    
+
+        square.style.background =
+
+            $("showColor").checked
+                ? face.color
+                : $("faceColor").value;
+
+
+        const glyph = document.createElement("div");
+
+        glyph.className = "glyph";
+
+        glyph.style.transform =
+            `rotate(${angle}deg)`;
+
+
+        const mark = document.createElement("span");
+
+        mark.className = "mark";
+
+        mark.textContent = "⌃";
+
+        mark.hidden = !$("showArrow").checked;
+
+
+        const symbol = document.createElement("span");
+
+        
+    
+    symbol.style.position = "absolute";
+    symbol.style.inset = "0";
+
+    symbol.append(
+        makeShapeCanvas(
+            labels[face.id],
+            "face-preview"
+        )
+    );
+
+    glyph.append(mark,symbol);
+
+        square.append(glyph);
+
+
+        const caption = document.createElement("div");
+
+        caption.className = "caption";
+
+        caption.textContent =
+            `${position.name} · ${angle}°`;
+
+
+        tile.append(square,caption);
+
+        net.append(tile);
+
+    }
+
+
+    const front = faceAt(BASE[1]);
+    const top = faceAt(BASE[0]);
+    const right = faceAt(BASE[2]);
+
+
+    $("status").textContent =
+
+        `정면: ${labels[front.id]} ` +
+        `(${faceAngle(front,BASE[1])}°) | ` +
+
+        `윗면: ${labels[top.id]} | ` +
+
+        `우측: ${labels[right.id]} | ` +
+
+        `총 ${history.length}회 회전`;
+
+
+    updateHistory();
+
+}
+
+
+// ==========================================
+// 9. 회전 애니메이션 시작
+// ==========================================
+
+function startMove(key) {
+
+    const move = MOVES[key];
+
+    let pivot = [...center];
+
+
+    // 진행 방향의 바닥 모서리를 회전축으로 지정
+
+    if (move.direction) {
+
+        pivot = add(
+
+            [center[0],0,center[2]],
+
+            move.direction
+
+        );
+
+    }
+
+
+    active = {
+
+        key: key,
+
+        start: performance.now(),
+
+        duration: Number($("speed").value),
+
+        fromFaces: faces,
+
+        fromCenter: [...center],
+
+        pivot: pivot
+
+    };
+
+}
+
+
+// ==========================================
+// 10. 연속 애니메이션
+// ==========================================
+
+function animate(now) {
+
+    if (!active && queue.length) {
+
+        startMove(queue.shift());
+
+    }
+
+
+    if (active) {
+
+        const a = active;
+
+        const move = MOVES[a.key];
+
+
+        const progress = Math.min(
+
+            (now-a.start)/a.duration,
+
+            1
+
+        );
+
+        const p = Math.max(0,progress);
+
+
+        // 부드러운 가속 및 감속
+
+        const eased = p*p*(3-2*p);
+
+        const theta = eased*Math.PI/2;
+
+
+        // 회전 중인 면의 방향
+
+        const currentFaces = rotateFaces(
+
+            a.fromFaces,
+
+            move.axis,
+
+            theta
+
+        );
+
+
+        // 바닥 모서리를 중심으로 실제 이동
+
+        let currentCenter = a.fromCenter;
+
+
+        if (move.direction) {
+
+            currentCenter = add(
+
+                a.pivot,
+
+                rotateVector(
+
+                    sub(a.fromCenter,a.pivot),
+
+                    move.axis,
+
+                    theta
+
+                )
+
+            );
+
+        }
+
+
+        draw(currentFaces,currentCenter);
+
+
+        // 90도 회전 완료
+
+        if (p>=1) {
+
+            faces = rotateFaces(
+
+                a.fromFaces,
+
+                move.axis,
+
+                Math.PI/2,
+
+                true
+
+            );
+
+
+            if (move.direction) {
+
+                center = add(
+
+                    a.fromCenter,
+
+                    mul(move.direction,2)
+
+                );
+
+            }
+
+
+            const front = faceAt(BASE[1]);
+
+            const top = faceAt(BASE[0]);
+
+
+            history.push({
+
+                key: a.key,
+
+                faces: a.fromFaces,
+
+                center: a.fromCenter,
+
+                front: front.id,
+
+                top: top.id,
+
+                angle: faceAngle(front,BASE[1])
+
+            });
+
+
+            active = null;
+
+            updateNet();
+
+        }
+
+    } else {
+
+        draw(faces,center);
+
+    }
+
+
+    requestAnimationFrame(animate);
+
+}
+
+
+// ==========================================
+// 11. 회전 명령 대기열
+// ==========================================
+
+function enqueue(keys) {
+
+    if (queue.length+keys.length>200) {
+
+        $("error").textContent =
+            "최대 200회까지 입력 가능합니다.";
+
+        return;
+
+    }
+
+    $("error").textContent = "";
+
+    queue.push(...keys);
+
+}
+
+
+// ==========================================
+// 12. 연속 회전 명령 해석
+// ==========================================
+
+function runSequence() {
+
+    let text = $("command").value;
+
+
+    text = text
+
+        .replace(/[\s,→]+/g,"")
+
+        .replaceAll("반시계","A")
+        .replaceAll("시계","C")
+
+        .replaceAll("오른쪽","R")
+        .replaceAll("왼쪽","L")
+
+        .replaceAll("앞으로","F")
+        .replaceAll("뒤로","B")
+
+        .replaceAll("우","R")
+        .replaceAll("좌","L")
+
+        .replaceAll("앞","F")
+        .replaceAll("뒤","B")
+
+        .toUpperCase();
+
+
+    if (!/^(?:[RLFBCA]\d*)+$/.test(text)) {
+
+        $("error").textContent =
+            "입력 예시: 좌2 뒤2 우3 뒤1";
+
+        return;
+
+    }
+
+
+    const matches = text.matchAll(
+
+        /([RLFBCA])(\d*)/g
+
+    );
+
+    const moves = [];
+
+
+    for (const match of matches) {
+
+        const direction = match[1];
+
+        const count = match[2]
+            ? Number(match[2])
+            : 1;
+
+
+        if (
+
+            !Number.isSafeInteger(count) ||
+
+            count<1 ||
+
+            moves.length+count>200
+
+        ) {
+
+            $("error").textContent =
+                "1~200회 범위에서 입력하세요.";
+
+            return;
+
+        }
+
+
+        for (let i=0; i<count; i++) {
+
+            moves.push(direction);
+
+        }
+
+    }
+
+
+    enqueue(moves);
+
+}
+
+
+// ==========================================
+// 13. 회전 기록
+// ==========================================
+
+function updateHistory() {
+
+    const area = $("history");
+
+    area.replaceChildren();
+
+
+    if (!history.length) {
+
+        area.textContent =
+            "아직 회전하지 않았습니다.";
+
+        return;
+
+    }
+
+
+    history.forEach((h,i) => {
+
+        const line = document.createElement("div");
+
+        line.textContent =
+
+            `${i+1}. ${MOVES[h.key].name} → ` +
+
+            `정면 ${labels[h.front]} ` +
+
+            `(${h.angle}°), ` +
+
+            `윗면 ${labels[h.top]}`;
+
+
+        area.append(line);
+
+    });
+
+
+    area.scrollTop = area.scrollHeight;
+
+}
+
+
+// ==========================================
+// 14. 초기화, 중지, 실행 취소
+// ==========================================
+
+function reset() {
+
+    faces = initialFaces();
+
+    center = [0,1,0];
+
+    camera = [0,1,0];
+
+    history = [];
+
+    queue = [];
+
+    active = null;
+
+    $("error").textContent = "";
+
+    updateNet();
+
+}
+
+
+function stop() {
+
+    // 현재 진행 중인 회전까지만 완료
+
+    queue = [];
+
+}
+
+
+function undo() {
+
+    if (active || !history.length) return;
+
+    queue = [];
+
+    const previous = history.pop();
+
+    faces = previous.faces;
+
+    center = previous.center;
+
+    updateNet();
+
+}
+
+
+// ==========================================
+// 15. 회전 속도 조절
+// ==========================================
+
+function updateSpeed() {
+
+    $("speedLabel").textContent =
+
+        (Number($("speed").value)/1000)
+
+        .toFixed(1)+"초";
+
+}
+
+
+// ==========================================
+// 16. 각 면의 숫자 및 도형 변경
+// ==========================================
+
+for (const face of BASE) {
+
+    const label = document.createElement("label");
+
+    label.textContent = face.name;
+
+
+    const input = document.createElement("input");
+
+    input.type = "text";
+
+    input.value = labels[face.id];
+
+    
+    input.maxLength = 100;
+    input.dataset.faceId = face.id;
+    
+
+
+    input.addEventListener("input",() => {
+
+        labels[face.id] =
+
+            input.value || String(face.id);
+
+        updateNet();
+
+    });
+
+
+    label.append(input);
+
+    $("editors").append(label);
+
+}
+
+
+// ==========================================
+// 17. 키보드 방향키 조작
+// ==========================================
+
+window.addEventListener("keydown", e => {
+
+    if (
+
+        ["INPUT","TEXTAREA","SELECT","BUTTON"]
+
+        .includes(document.activeElement.tagName)
+
+    ) return;
+
+
+    const keys = {
+
+        ArrowRight: "R",
+
+        ArrowLeft: "L",
+
+        ArrowUp: "B",
+
+        ArrowDown: "F"
+
+    };
+
+
+    if (keys[e.key]) {
+
+        e.preventDefault();
+
+        enqueue([keys[e.key]]);
+
+    }
+
+});
+
+
+$("command").addEventListener("keydown",e => {
+
+    if (e.key==="Enter") {
+
+        runSequence();
+
+    }
+
+});
+
+
+$("showColor").addEventListener(
+    "change",updateNet
+);
+
+$("showArrow").addEventListener(
+    "change",updateNet
+);
+
+
+// ==========================================
+// 18. 프로그램 실행
+// ==========================================
+
+updateNet();
+
+requestAnimationFrame(animate);
+
+
+
+const SYMBOLS = [
+
+    "○","●","◎","◉","◌","◍",
+    "◐","◑","◒","◓","◔","◕",
+
+    "□","■","▢","▣","▤","▥",
+    "▦","▧","▨","▩","▪","▫",
+
+    "△","▲","▽","▼",
+    "◁","◀","▷","▶",
+
+    "◇","◆","◈","◊",
+    "☆","★","✦","✧","✩","✪",
+
+    "＋","－","×","÷","＝","≠",
+    "＜","＞","≤","≥","±","∞",
+
+    "⊕","⊗","⊙","⊖",
+    "⊞","⊠","⊡",
+
+    "✚","✖","✕","✗","✓","※",
+
+    "♠","♣","♥","♦",
+    "♤","♧","♡","♢",
+
+    "∴","∵","∥","⊥","∠",
+    "∩","∪","∽",
+
+    "⌜","⌝","⌞","⌟",
+    "┌","┐","└","┘",
+    "├","┤","┬","┴","┼",
+
+    "Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ",
+    "①","②","③","④","⑤","⑥"
+
+];
+
+
+const ARROWS = [
+
+    "↑","↓","←","→",
+    "↖","↗","↙","↘",
+
+    "↔","↕",
+    "⇐","⇒","⇑","⇓",
+    "⇔","⇕",
+
+    "↰","↱","↲","↳",
+    "↴","↵",
+
+    "↩","↪",
+    "↶","↷","↺","↻",
+
+    "➔","➜","➝","➞",
+    "➟","➠","➡","➢",
+    "➣","➤","➥","➦"
+
+];
+
+
+const LETTERS = [
+
+    ..."ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ",
+
+    ..."ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ",
+
+    ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+
+    ..."abcdefghijklmnopqrstuvwxyz",
+
+    ..."0123456789"
+
+];
+
+
+// 선택한 면에 무늬 적용
+
+function applyShape(value) {
+
+    const id = $("targetFace").value;
+
+    const input = document.querySelector(
+        `#editors input[data-face-id="${id}"]`
+    );
+
+    if (!input) return;
+
+    input.value = value;
+
+    input.dispatchEvent(
+        new Event("input")
+    );
+
+    $("libraryMessage").textContent =
+        `${BASE.find(f=>String(f.id)===id).name}에 적용했습니다.`;
+
+}
+
+
+// 무늬 선택 버튼 생성
+
+function addPattern(container,value,name) {
+
+    const button = document.createElement("button");
+
+    button.className = "pattern-button";
+
+    button.title = name;
+
+    button.setAttribute("aria-label",name);
+
+    button.append(
+        makeShapeCanvas(value,"mark-preview")
+    );
+
+    button.addEventListener("click",()=>{
+
+        applyShape(value);
+
+        $("libraryMessage").textContent =
+            `${name} 적용 완료`;
+
+    });
+
+    $(container).append(button);
+
+}
+
+
+// 기본 주사위 눈금 버튼
+
+for (let n=1; n<=6; n++) {
+
+    addPattern(
+        "diceLibrary",
+        String(n),
+        `주사위 눈금 ${n}`
+    );
+
+}
+
+
+// 기하학적 무늬 버튼
+
+for (const [value,name] of PATTERNS) {
+
+    addPattern(
+        "patternLibrary",
+        value,
+        name
+    );
+
+}
+
+
+// 특수문자 버튼
+
+function addSymbols(container,symbols) {
+
+    for (const symbol of symbols) {
+
+        const button = document.createElement("button");
+
+        button.className = "symbol-button";
+
+        button.textContent = symbol;
+
+        button.title = `${symbol} 적용`;
+
+        button.addEventListener("click",()=>{
+
+            // 숫자 1~6을 문자로 쓰는 경우
+            // 일반 주사위 눈금과 구분
+            const value = /^[1-6]$/.test(symbol)
+                ? `text-${symbol}`
+                : symbol;
+
+            applyShape(value);
+
+        });
+
+        $(container).append(button);
+
+    }
+
+}
+
+addSymbols("symbolLibrary",SYMBOLS);
+addSymbols("arrowLibrary",ARROWS);
+addSymbols("letterLibrary",LETTERS);
+
+
+// 선택된 면의 무늬 자체를 90도 회전
+
+function rotateSelectedShape(delta) {
+
+    const id = $("targetFace").value;
+
+    const parsed = parseShape(labels[id]);
+
+    const angle =
+        (parsed.angle+delta+360)%360;
+
+    applyShape(
+        `${parsed.value}:${angle}`
+    );
+
+}
+
+
+$("turnShapeLeft").onclick = ()=>{
+
+    rotateSelectedShape(-90);
+
+};
+
+$("turnShapeRight").onclick = ()=>{
+
+    rotateSelectedShape(90);
+
+};
+
+$("clearShape").onclick = ()=>{
+
+    applyShape("@blank");
+
+};
+
+
+// 선택한 기호 복사
+// Colab iframe에서 클립보드 접근이 제한될 경우
+// 수동 복사용 입력칸 제공
+
+$("copyShape").onclick = async ()=>{
+
+    let value = labels[$("targetFace").value];
+
+    value = parseShape(value).value;
+
+    value = value.replace(/^text-/,"");
+
+    try {
+
+        await navigator.clipboard.writeText(value);
+
+        $("libraryMessage").textContent =
+            "복사했습니다.";
+
+    } catch {
+
+        const buffer = $("copyBuffer");
+
+        buffer.style.display = "block";
+        buffer.value = value;
+
+        buffer.focus();
+        buffer.select();
+
+        $("libraryMessage").textContent =
+            "선택된 내용을 복사하세요.";
+
+    }
+
+};
+
+
+// 입력칸을 클릭하면 해당 면을 자동 선택
+
+document.querySelectorAll(
+    "#editors input[data-face-id]"
+).forEach(input=>{
+
+    input.addEventListener("focus",()=>{
+
+        $("targetFace").value =
+            input.dataset.faceId;
+
+    });
+
+});
+
+
+// ==========================================
+// 19. 사용자 지정 8×8 무늬 제작
+// ==========================================
+
+let customPixels = Array(64).fill(false);
+
+
+function renderCustomGrid() {
+
+    $("customGrid").replaceChildren();
+
+    customPixels.forEach((filled,index)=>{
+
+        const pixel = document.createElement("button");
+
+        pixel.style.background =
+            filled ? "#111111" : "#ffffff";
+
+        pixel.title =
+            `${Math.floor(index/8)+1}행 ${index%8+1}열`;
+
+        pixel.onclick = ()=>{
+
+            customPixels[index] =
+                !customPixels[index];
+
+            renderCustomGrid();
+
+        };
+
+        $("customGrid").append(pixel);
+
+    });
+
+}
+
+
+$("applyCustom").onclick = ()=>{
+
+    let code = "";
+
+    for (let row=0; row<8; row++) {
+
+        let bits = 0;
+
+        for (let col=0; col<8; col++) {
+
+            if (customPixels[row*8+col]) {
+
+                bits |= 1 << (7-col);
+
+            }
+
+        }
+
+        code += bits.toString(16).padStart(2,"0");
+
+    }
+
+    applyShape("@custom-"+code);
+
+};
+
+
+$("clearCustom").onclick = ()=>{
+
+    customPixels.fill(false);
+
+    renderCustomGrid();
+
+};
+
+
+$("invertCustom").onclick = ()=>{
+
+    customPixels = customPixels.map(x=>!x);
+
+    renderCustomGrid();
+
+};
+
+
+renderCustomGrid();
+
+
+</script>
+
+</body>
+</html>
